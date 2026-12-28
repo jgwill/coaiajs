@@ -239,7 +239,9 @@ Langfuse Cloud v4 compatibility: writes use the scoped JS SDK v6 and OpenTelemet
 - **Comments:** `createComment`, `getComment`, `listComments`
 - **Media:** `uploadMediaBytes`, `uploadAndAttachMedia`, `getMedia`
 - **Projects:** `listProjects`
-- **Formatters:** `formatTracesTable`, `formatTracesMarkdown`, `formatTraceTree`, `formatObservationDisplay`, `formatPromptMarkdown`, `formatPromptDisplay`, `formatPromptsTable`, `formatDatasetsTable`, `formatDatasetForFinetuning`, `formatScoresTable`, `formatScoreConfigsTable`, `formatMediaDisplay`
+- **Skills:** `listSkills`, `getSkill`, `getSkillFileContents`, `setSkillLabels`, `pushSkill`, `pullSkill`, `readSkillFolder`, `parseSkillFrontmatter`, `skillFileHash`, `SKILL_LIMITS`, `SKILL_NAME_PATTERN`, `SKILL_FILE_EXTENSIONS`
+- **Topics (read only, provider beta):** `listTopicMaps`, `getTopicMap`, `listTopicFacets`, `listTopics`, `getTopic`, `listTopicSummaries`, `listTopicAssignments`
+- **Formatters:** `formatTracesTable`, `formatTracesMarkdown`, `formatTraceTree`, `formatObservationDisplay`, `formatPromptMarkdown`, `formatPromptDisplay`, `formatPromptsTable`, `formatDatasetsTable`, `formatDatasetForFinetuning`, `formatScoresTable`, `formatScoreConfigsTable`, `formatMediaDisplay`, `formatSkillsTable`, `formatTopicsTable`
 
 ### `coaiajs/media-upload-proxy`
 
@@ -429,7 +431,7 @@ Global options: `--env <path>` · `-M, --memory-path <path>` · `--json` · `--n
 
 Subcommands:
 
-- **`fuse`** — `traces`, `prompts`, `datasets`, `sessions`, `scores` (`sc`), `score-configs` (`scc`), `comments`, `media`, `dataset-items`, `projects`
+- **`fuse`** — `traces`, `prompts`, `datasets`, `sessions`, `scores` (`sc`), `score-configs` (`scc`), `comments`, `media`, `dataset-items`, `projects`, `skills` (`list`, `get`, `pull`, `push`, `label`), `topics` (`maps`, `map`, `facets`, `list`, `get`, `summaries`, `assignments`)
 - **`skill`** — `show`, `install` (`--global`, `--yes`, `--force`), `check` (`--global`)
 - **`narrative`** — `list` (`ls`), `view` (`v`), `current` (`cur`), `update` (`up`), `add-action` (`aa`), `add-obs` (`ao`), `complete` (`done`, `--by`), `export` (`exp`), `export-all`, `stats` (`st`), `progress` (`pg`), `mmot`, `set-date` (`sd`, `--redistribute`), `delay` (`--resolve-by`, `--reason`, `--chosen-by`, `--wake-on`, `--session-id`…, `--trace`, `--rehydrate-with`, `--follow-up-prompt`, `--follow-up-text`, `--follow-up-by`), `delayed` (`--within`, `--all`), `end-delay` (`--by`, `--outcome`, `--note`), `link-issue`. Every narrative command that opens a store honours `-M, --memory-path` (from 0.7.0; `update`, `add-action`, `add-obs`, `export`, `export-all`, `stats`, `progress` and `mmot` ignored it before)
 - **`pde`** — `import <pdeId>`, `list`, `sessions`, `show <sessionId>`

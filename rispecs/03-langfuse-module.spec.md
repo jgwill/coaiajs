@@ -84,6 +84,28 @@ getMedia(mediaId: string): Promise<Media>
 listProjects(): Promise<Project[]>
 ```
 
+### Skills (0.10.0, jgwill/coaiajs#17)
+
+A skill is a folder whose root `SKILL.md` frontmatter names it. A push sends every file as one immutable version; labels point at versions and move between them. With no label or version, the provider serves `production` and answers 404 when no version carries it.
+```typescript
+listSkills(filters?: { name?, search?, tag?, page?, limit? }): Promise<string>
+getSkill(name: string, selector?: { version?, label?, includeContent? }): Promise<string>
+pullSkill(name: string, options?: { version?, label?, dir?, force? }): Promise<string>  // writes <dir>/<name>, checks each file against its sha256
+pushSkill(dir: string, options?: { labels?, commitMessage?, skipUnsupported?, dryRun? }): Promise<string>  // unchanged folder: no new version
+setSkillLabels(name: string, version: number, labels: string[]): Promise<string>
+```
+`readSkillFolder` refuses before sending what the provider refuses: a name outside `^[a-z0-9]+(-[a-z0-9]+)*$` or over 64 characters, a missing description, a file that is not UTF-8 text with a supported extension, more than 200 files or 1,000,000 bytes.
+
+### Topics (0.10.0, read only, provider beta)
+
+Facets are questions asked of each trace (Intent, Sentiment, Outcome, Issues, or custom). Summaries per trace and facet are clustered into topics within a map, live (`live_<id>`) or snapshot (`snapshot_<id>`). Nothing here creates, refreshes or deletes a map: each facet result is billed. A topic's `stableId` survives map updates; its name can change.
+```typescript
+listTopicMaps(f?), getTopicMap(mapId), listTopicFacets(f?)
+listTopics(f?: TopicScope & { orderBy?, page?, limit? })
+getTopic(stableId, scope?)
+listTopicSummaries(f?), listTopicAssignments(f?)   // paged by meta.cursor
+```
+
 ## MCP Tools (8)
 
 | Tool | Description |

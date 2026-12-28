@@ -48,3 +48,21 @@ export {
 export type { UploadMediaBytesInput, UploadMediaBytesResult, MediaSource } from './media.js';
 
 export { listProjects } from './projects.js';
+
+export {
+  listSkills, getSkill, getSkillFileContents, setSkillLabels, pushSkill, pullSkill,
+  readSkillFolder, parseSkillFrontmatter, skillFileHash, formatSkillsTable,
+  SKILL_LIMITS, SKILL_NAME_PATTERN, SKILL_FILE_EXTENSIONS,
+} from './skills.js';
+export type {
+  SkillListFilters, SkillSelector, SkillFileInput, SkillFolder, PushSkillOptions, PullSkillOptions,
+} from './skills.js';
+
+export {
+  listTopicMaps, getTopicMap, listTopicFacets, listTopics, getTopic,
+  listTopicSummaries, listTopicAssignments, formatTopicsTable,
+} from './topics.js';
+export type {
+  TopicMapKind, TopicScope, TopicMapFilters, TopicFacetFilters, TopicListFilters,
+  TopicResultFilters, TopicSummaryFilters, TopicAssignmentFilters,
+} from './topics.js';

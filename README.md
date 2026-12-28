@@ -50,7 +50,7 @@ Import from the root, or from a subpath to pull in only what you need. Every ent
 | `coaiajs/github` | `listIssues`, `getIssue`, `getIssueComments`, `resetClient` |
 | `coaiajs/environment` | `EnvironmentManager`, `createEnvironment`, `findEnvironment` |
 | `coaiajs/version` | `getPackageVersion`, `getPackageRoot` |
-| `coaiajs/langfuse` | Langfuse JS SDK v6/OpenTelemetry tracing plus v4 observations, prompts, datasets, scores, comments, media, projects, and formatters (56 runtime exports) |
+| `coaiajs/langfuse` | Langfuse JS SDK v6/OpenTelemetry tracing plus v4 observations, prompts, datasets, scores, comments, media, projects, skills, Topics (read only), and formatters (77 runtime exports) |
 | `coaiajs/media-upload-proxy` | Deployable Custom GPT conversation-file to Langfuse media bridge |
 | `coaiajs/narrative` | `KnowledgeGraphManager`, chart operations, markdown export, tool definitions, JSONL preservation, argument hygiene, GitHub bridge |
 | `coaiajs/narrative/contract` | The store read contract for renderers — zero I/O, tolerant of a bad line |
@@ -123,7 +123,7 @@ npx coaia <command>          # or: npm i -g coaiajs && coaia <command>
 | `transcribe` (`t`) | Transcribe audio via Whisper |
 | `p <tag> [text]` | Process text with a custom tag |
 | `init` | Create a sample `coaia.json` |
-| `fuse` | Langfuse operations — `traces`, `prompts`, `datasets`, `scores`, `score-configs`, `sessions`, `comments`, `media`, `projects`, `dataset-items` |
+| `fuse` | Langfuse operations — `traces`, `prompts`, `datasets`, `scores`, `score-configs`, `sessions`, `comments`, `media`, `projects`, `dataset-items`, `skills`, `topics` |
 | `skill` | The packaged agent skill — `show`, `install`, `check` |
 | `narrative` (`n`) | Chart operations — `list`, `view`, `current`, `update`, `add-action`, `add-obs`, `complete`, `export`, `export-all`, `stats`, `progress`, `mmot`, `set-date`, `delay`, `delayed`, `end-delay`, `link-issue` |
 | `pde` | `import`, `list`, `sessions`, `show` |
@@ -135,6 +135,19 @@ npx coaia <command>          # or: npm i -g coaiajs && coaia <command>
 `coaia tash` follows coaiapy semantics: `-F/--file` reads the value from a file, `-T/--ttl` is in **minutes**, default TTL `5555`.
 
 `coaia fuse prompts get <name>` outputs Markdown by default (`--md` is available explicitly); use the global `--json` option for JSON.
+
+`coaia fuse skills` manages [Langfuse skills](https://langfuse.com/docs/skill-management/overview): a folder with a root `SKILL.md` whose frontmatter gives `name` and `description`, saved as immutable versions that labels point at.
+
+```bash
+coaia fuse skills list
+coaia fuse skills pull <name> [--label latest | --version 2] [--dir .]   # writes ./<name>/
+coaia fuse skills push ./<name> --label staging [--dry-run]             # an unchanged folder reuses the latest version
+coaia fuse skills label <name> 3 --labels production                    # the label moves off any other version
+```
+
+`push` refuses before sending what the provider refuses: a name with a slash or capitals, a file that is not UTF-8 text with a supported extension (`--skip-unsupported` leaves those out), more than 200 files or 1,000,000 bytes. Dotfiles, `.git` and `node_modules` are never read. With no `--label` or `--version`, `get` and `pull` ask for `production`.
+
+`coaia fuse topics` reads [Langfuse Topics](https://langfuse.com/docs/observability/features/topics), which the provider serves as an unstable beta API: `maps`, `map <mapId>`, `facets`, `list`, `get <stableId>`, `summaries`, `assignments`. It creates nothing, because each facet result is billed. Refer to a topic by its `stableId`; its name can change when the map is rebuilt.
 
 ### Langfuse v4 compatibility
 

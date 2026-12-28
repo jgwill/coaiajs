@@ -44,6 +44,9 @@ store remains the record.
 coaia fuse traces list
 coaia fuse trace view <traceId>
 coaia fuse prompts get <name>
+coaia fuse skills pull <name> --label latest     # a skill folder, ./<name>/SKILL.md
+coaia fuse skills push ./<name> --label staging
+coaia fuse topics list --facet-name Issues       # read only: what Topics grouped
 ```
 
 The `coaia_fuse_*` MCP tools mirror these. Media tools are `FULL`-level only.

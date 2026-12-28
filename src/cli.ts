@@ -770,6 +770,254 @@ function registerFuseCommands(program: Command): void {
       });
       output(result, cmd);
     }));
+
+  registerFuseSkillCommands(fuse);
+  registerFuseTopicCommands(fuse);
+}
+
+function splitList(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  return String(value).split(',').map((v) => v.trim()).filter(Boolean);
+}
+
+// ── skills ─────────────────────────────────────────────────────────────
+function registerFuseSkillCommands(fuse: Command): void {
+  const skills = fuse
+    .command('skills')
+    .description('Skill management: a folder with a root SKILL.md, published as versions with labels');
+
+  skills
+    .command('list')
+    .description('List skills with their latest and production versions')
+    .option('--name <name>', 'Exact skill name')
+    .option('--search <text>', 'Search names and descriptions')
+    .option('--tag <tag>', 'Shared skill tag')
+    .option('--page <n>', 'Page number', parseInt)
+    .option('--limit <n>', 'Results per page', parseInt)
+    .action(actionHandler(async (opts: Record<string, unknown>, cmd: Command) => {
+      const raw = await callModule('langfuse', 'listSkills', {
+        name: opts.name, search: opts.search, tag: opts.tag, page: opts.page, limit: opts.limit,
+      }) as string;
+      if (globals(cmd).json) console.log(raw);
+      else console.log(await callModule('langfuse', 'formatSkillsTable', raw));
+    }));
+
+  skills
+    .command('get')
+    .description('Get one version and its file manifest (production unless --label or --version)')
+    .argument('<name>', 'Skill name')
+    .option('--version <n>', 'Skill version', parseInt)
+    .option('--label <label>', 'Skill label')
+    .option('--content', 'Include each file\'s text')
+    .action(actionHandler(async (name: string, opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'getSkill', name, {
+        version: opts.version, label: opts.label, includeContent: opts.content === true,
+      });
+      output(result, cmd);
+    }));
+
+  skills
+    .command('pull')
+    .description('Write one version into <dir>/<name> (production unless --label or --version)')
+    .argument('<name>', 'Skill name')
+    .option('--version <n>', 'Skill version', parseInt)
+    .option('--label <label>', 'Skill label')
+    .option('--dir <dir>', 'Parent folder', '.')
+    .option('-f, --force', 'Write over files already in the folder (nothing is deleted)')
+    .action(actionHandler(async (name: string, opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'pullSkill', name, {
+        version: opts.version, label: opts.label, dir: opts.dir, force: opts.force === true,
+      });
+      output(result, cmd);
+    }));
+
+  skills
+    .command('push')
+    .description('Publish a skill folder as a new version; an unchanged folder reuses the latest version')
+    .argument('<dir>', 'Folder with a root SKILL.md')
+    .option('--label <labels>', 'Comma-separated labels to give the version, e.g. staging or production')
+    .option('--commit-message <text>', 'Version note')
+    .option('--skip-unsupported', 'Leave out files the provider cannot store instead of refusing')
+    .option('--dry-run', 'Check the folder and show what would be sent; send nothing')
+    .action(actionHandler(async (dir: string, opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'pushSkill', dir, {
+        labels: splitList(opts.label),
+        commitMessage: opts.commitMessage,
+        skipUnsupported: opts.skipUnsupported === true,
+        dryRun: opts.dryRun === true,
+      });
+      output(result, cmd);
+    }));
+
+  skills
+    .command('label')
+    .description('Replace the labels of one version; each label moves off any other version')
+    .argument('<name>', 'Skill name')
+    .argument('<version>', 'Skill version', parseInteger)
+    .requiredOption('--labels <labels>', 'Comma-separated labels the version keeps (latest is managed by the provider)')
+    .action(actionHandler(async (name: string, version: number, opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'setSkillLabels', name, version, splitList(opts.labels) ?? []);
+      output(result, cmd);
+    }));
+}
+
+// ── topics ─────────────────────────────────────────────────────────────
+function topicScopeOptions(command: Command, withFacet = true): Command {
+  command
+    .option('--from <timestamp>', 'Window start, trace start time (ISO 8601)')
+    .option('--to <timestamp>', 'Window end, trace start time (ISO 8601)')
+    .option('--map-id <id>', 'Map id (live_<id> or snapshot_<id>)')
+    .option('--map-name <name>', 'Map name')
+    .option('--map-kind <kind>', 'live or snapshot');
+  if (withFacet) {
+    command
+      .option('--facet-id <id>', 'Facet id')
+      .option('--facet-name <name>', 'Facet name, e.g. Issues')
+      .option('--filter <json>', 'JSON array of the provider\'s filter conditions');
+  }
+  return command;
+}
+
+function topicScope(opts: Record<string, unknown>): Record<string, unknown> {
+  return {
+    from: opts.from, to: opts.to, mapId: opts.mapId, mapName: opts.mapName, mapKind: opts.mapKind,
+    facetId: opts.facetId, facetName: opts.facetName, filter: opts.filter,
+  };
+}
+
+function registerFuseTopicCommands(fuse: Command): void {
+  const topics = fuse
+    .command('topics')
+    .description('Topics, read only (provider beta): maps, facets, topics, summaries and assignments of traces');
+
+  topics
+    .command('maps')
+    .description('List live maps and snapshots')
+    .option('--kind <kind>', 'live or snapshot')
+    .option('--name <name>', 'Map name')
+    .option('--status <status>', 'Snapshot status')
+    .option('--page <n>', 'Page number', parseInt)
+    .option('--limit <n>', 'Results per page (at most 100)', parseInt)
+    .action(actionHandler(async (opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'listTopicMaps', {
+        kind: opts.kind, name: opts.name, status: opts.status, page: opts.page, limit: opts.limit,
+      });
+      output(result, cmd);
+    }));
+
+  topics
+    .command('map')
+    .description('Get one map')
+    .argument('<mapId>', 'live_<id> or snapshot_<id>')
+    .action(actionHandler(async (mapId: string, opts: Record<string, unknown>, cmd: Command) => {
+      output(await callModule('langfuse', 'getTopicMap', mapId), cmd);
+    }));
+
+  topics
+    .command('facets')
+    .description('List facets (only those active in a live map unless --active is given)')
+    .option('--name <name>', 'Facet name')
+    .option('--active <bool>', 'true: in at least one live map; false: in none')
+    .option('--filter <json>', 'JSON array of the provider\'s filter conditions')
+    .option('--page <n>', 'Page number', parseInt)
+    .option('--limit <n>', 'Results per page (at most 100)', parseInt)
+    .action(actionHandler(async (opts: Record<string, unknown>, cmd: Command) => {
+      const active = opts.active === undefined ? undefined : String(opts.active).toLowerCase();
+      if (active !== undefined && active !== 'true' && active !== 'false') {
+        throw new Error(`--active takes true or false, not "${opts.active}".`);
+      }
+      const result = await callModule('langfuse', 'listTopicFacets', {
+        name: opts.name,
+        active: active === undefined ? undefined : active === 'true',
+        filter: opts.filter,
+        page: opts.page,
+        limit: opts.limit,
+      });
+      output(result, cmd);
+    }));
+
+  topicScopeOptions(
+    topics
+      .command('list')
+      .description('Topics of the current maps with their trace counts (live maps unless a map is named)'),
+  )
+    .option('--order-by <order>', 'e.g. traceCount.desc')
+    .option('--page <n>', 'Page number', parseInt)
+    .option('--limit <n>', 'Results per page (at most 100)', parseInt)
+    .action(actionHandler(async (opts: Record<string, unknown>, cmd: Command) => {
+      const raw = await callModule('langfuse', 'listTopics', {
+        ...topicScope(opts), orderBy: opts.orderBy, page: opts.page, limit: opts.limit,
+      }) as string;
+      if (globals(cmd).json) console.log(raw);
+      else console.log(await callModule('langfuse', 'formatTopicsTable', raw));
+    }));
+
+  topicScopeOptions(
+    topics
+      .command('get')
+      .description('Get one topic by its stable id')
+      .argument('<stableId>', 'Topic stable id'),
+    false,
+  )
+    .action(actionHandler(async (stableId: string, opts: Record<string, unknown>, cmd: Command) => {
+      output(await callModule('langfuse', 'getTopic', stableId, topicScope(opts)), cmd);
+    }));
+
+  topicScopeOptions(
+    topics
+      .command('summaries')
+      .description('The current summary per trace and facet'),
+  )
+    .option('--topic <stableId>', 'Topic stable id')
+    .option('--topic-name <name>', 'Topic name')
+    .option('--trace-id <id>', 'Trace id')
+    .option('--state <state>', 'complete, not_applicable, insufficient_input, empty_input, input_too_large')
+    .option('--assignment-status <status>', 'assigned, outlier, awaiting_map')
+    .option('--truncate', 'Cut summaries to 500 characters')
+    .option('--order-by <order>', 'e.g. timestamp.desc')
+    .option('--limit <n>', 'Rows per page (at most 100)', parseInt)
+    .option('--cursor <cursor>', 'meta.cursor of the previous page')
+    .action(actionHandler(async (opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'listTopicSummaries', {
+        ...topicScope(opts),
+        topicStableId: opts.topic,
+        topicName: opts.topicName,
+        traceId: opts.traceId,
+        state: opts.state,
+        assignmentStatus: opts.assignmentStatus,
+        truncateSummaries: opts.truncate === true ? true : undefined,
+        orderBy: opts.orderBy,
+        limit: opts.limit,
+        cursor: opts.cursor,
+      });
+      output(result, cmd);
+    }));
+
+  topicScopeOptions(
+    topics
+      .command('assignments')
+      .description('The current topic of each trace per facet and map'),
+  )
+    .option('--topic <stableId>', 'Topic stable id')
+    .option('--topic-name <name>', 'Topic name')
+    .option('--trace-id <id>', 'Trace id')
+    .option('--status <status>', 'assigned or outlier')
+    .option('--order-by <order>', 'e.g. timestamp.desc')
+    .option('--limit <n>', 'Rows per page (at most 100)', parseInt)
+    .option('--cursor <cursor>', 'meta.cursor of the previous page')
+    .action(actionHandler(async (opts: Record<string, unknown>, cmd: Command) => {
+      const result = await callModule('langfuse', 'listTopicAssignments', {
+        ...topicScope(opts),
+        topicStableId: opts.topic,
+        topicName: opts.topicName,
+        traceId: opts.traceId,
+        status: opts.status,
+        orderBy: opts.orderBy,
+        limit: opts.limit,
+        cursor: opts.cursor,
+      });
+      output(result, cmd);
+    }));
 }
 
 // ---------------------------------------------------------------------------
