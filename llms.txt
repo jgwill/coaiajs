@@ -44,4 +44,4 @@ Key facts an agent usually needs first:
 
 ## Optional
 
-- [Claude Code plugin](./coaiajs-langfuse-claude-plugin/): registers the MCP server in Claude Code via `npx`
+- [Claude Code plugin](https://github.com/jgwill/miadi-orchestration-kit/tree/main/claude/miadi-coaia): `miadi-coaia`, registers the MCP server in Claude Code, with a skill for Langfuse skills and Topics

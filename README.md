@@ -213,7 +213,7 @@ older tool surface, and nothing else reports that. It exits non-zero when stale 
 
 ### Claude Code
 
-A ready-made plugin lives in [`coaiajs-langfuse-claude-plugin/`](./coaiajs-langfuse-claude-plugin/). It registers this server via `npx` rather than vendoring a copy. Or wire it manually:
+The plugin `miadi-coaia` in [jgwill/miadi-orchestration-kit](https://github.com/jgwill/miadi-orchestration-kit/tree/main/claude/miadi-coaia) registers this server and adds a skill for Langfuse skills and Topics. Or wire it manually:
 
 ```json
 {
@@ -289,7 +289,7 @@ coaiajs/
 ├── mcp/                    # MCP server and tool definitions
 ├── test/                   # Tests (node:test)
 ├── rispecs/                # RISE specification files
-└── coaiajs-langfuse-claude-plugin/   # Claude Code plugin
+└── coaiajs-langfuse-claude-plugin/   # Where the Claude Code plugin moved
 ```
 
 ---
