@@ -47,6 +47,7 @@ coaia fuse prompts get <name>
 coaia fuse skills pull <name> --label latest     # a skill folder, ./<name>/SKILL.md
 coaia fuse skills push ./<name> --label staging
 coaia fuse topics list --facet-name Issues       # read only: what Topics grouped
+                                                # over MCP: coaia_fuse_skills_* and coaia_fuse_topics_*, read only
 ```
 
 The `coaia_fuse_*` MCP tools mirror these. Media tools are `FULL`-level only.

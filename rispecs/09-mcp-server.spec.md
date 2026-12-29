@@ -15,7 +15,7 @@ A single MCP server (`coaiajs-mcp`) that consolidates the 44 tools from coaia-na
 - [`mcp/tools/coaiapy-tools.ts`](../mcp/tools/coaiapy-tools.ts) defines coaiapy-compatible Redis and Langfuse tool schemas.
 - [`mcp/resources.ts`](../mcp/resources.ts) implements `coaia://templates/` resources backed by the pipeline template loader.
 - [`mcp/prompts.ts`](../mcp/prompts.ts) implements the three coaiapy-mcp prompt templates.
-- `npx coaiajs-mcp` starts successfully from an installed package tarball. The server built from 0.6.1 (`dist/mcp/server.js`, measured 2026-10-20 with `tools/list` after `initialize`) reports `coaiajs-mcp v0.6.1 started (STANDARD: 70 tools, 3 prompts, 3 resources)`, and 72 tools at FULL. The count grew from the first measured 64 as tools were carried from coaia-narrative 0.16.2 and the three delay tools arrived in 0.6.0 (see spec 04).
+- `npx coaiajs-mcp` starts successfully from an installed package tarball. The server built from 0.6.1 (`dist/mcp/server.js`, measured 2026-10-20 with `tools/list` after `initialize`) reports `coaiajs-mcp v0.6.1 started (STANDARD: 70 tools, 3 prompts, 3 resources)`, and 72 tools at FULL. The count grew from the first measured 64 as tools were carried from coaia-narrative 0.16.2 and the three delay tools arrived in 0.6.0 (see spec 04). 0.11.0 adds 8 read tools for Langfuse skills and Topics, in STANDARD and FULL: 78 and 80.
 - Several desired package-native tool groups (audio and pipeline execution tools) are not exposed as standalone MCP tools yet. Pipeline templates are exposed as resources.
 
 **Desired Outcome:**
@@ -34,7 +34,7 @@ type FeatureLevel = 'MINIMAL' | 'STANDARD' | 'OBSERVABILITY' | 'FULL';
 | Mode | Tools loaded | Use case |
 |------|-------------|----------|
 | **MINIMAL** | Redis + Langfuse observability core tools | Observability-only sessions |
-| **STANDARD** | MINIMAL + narrative + PDE + planning tools | Standard development sessions |
+| **STANDARD** | MINIMAL + skills and Topics reads + narrative + PDE + planning tools | Standard development sessions |
 | **OBSERVABILITY** | Alias of STANDARD in current implementation | Compatibility mode |
 | **FULL** | All registered tools, including media tools | Full-featured agent sessions |
 

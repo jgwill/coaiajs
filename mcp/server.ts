@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // coaiajs/mcp/server.ts — Unified MCP server
-// Consolidates all tools: coaiapy/langfuse (19) + narrative (27) + PDE (10) + planning (6) = 62 tools
+// Consolidates all tools: coaiapy/langfuse (27) + narrative (35) + PDE (10) + planning (6) = 78 tools
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -41,6 +41,11 @@ import {
   listScoreConfigs, getScoreConfig, applyScoreConfig,
   formatScoreConfigsTable,
 } from '../src/langfuse/scores.js';
+import { listSkills, getSkill, formatSkillsTable } from '../src/langfuse/skills.js';
+import {
+  listTopicMaps, getTopicMap, listTopicFacets, listTopics, getTopic, listTopicSummaries,
+  listTopicAssignments, formatTopicsTable, type TopicMapKind, type TopicResultFilters, type TopicScope,
+} from '../src/langfuse/topics.js';
 import { listComments, getComment, createComment } from '../src/langfuse/comments.js';
 import { uploadAndAttachMedia, getMedia, formatMediaDisplay } from '../src/langfuse/media.js';
 
@@ -69,6 +74,31 @@ function parseArgs(): { memoryPath?: string; plansDir?: string; featureLevel?: s
 // ─── Tool Handler ───────────────────────────────────────────────────
 
 type ToolArgs = Record<string, unknown>;
+
+function topicScope(args: ToolArgs): TopicScope {
+  return {
+    from: args.from as string | undefined,
+    to: args.to as string | undefined,
+    mapId: args.map_id as string | undefined,
+    mapName: args.map_name as string | undefined,
+    mapKind: args.map_kind as TopicMapKind | undefined,
+    facetId: args.facet_id as string | undefined,
+    facetName: args.facet_name as string | undefined,
+    filter: args.filter as string | undefined,
+  };
+}
+
+function topicRows(args: ToolArgs): TopicResultFilters {
+  return {
+    ...topicScope(args),
+    topicStableId: args.topic_stable_id as string | undefined,
+    topicName: args.topic_name as string | undefined,
+    traceId: args.trace_id as string | undefined,
+    orderBy: args.order_by as string | undefined,
+    limit: args.limit as number | undefined,
+    cursor: args.cursor as string | undefined,
+  };
+}
 
 function textResult(text: string, isError = false): CallToolResult {
   return { content: [{ type: 'text', text }], isError };
@@ -201,6 +231,72 @@ async function handleCoaiapyTool(name: string, args: ToolArgs): Promise<CallTool
         );
         return textResult(formatPromptDisplay(result));
       }
+
+      // ── Skills ──
+      case 'coaia_fuse_skills_list': {
+        const result = await listSkills({
+          search: args.search as string | undefined,
+          name: args.name as string | undefined,
+          tag: args.tag as string | undefined,
+          page: args.page as number | undefined,
+          limit: args.limit as number | undefined,
+        });
+        return textResult(args.json_output ? result : formatSkillsTable(result));
+      }
+
+      case 'coaia_fuse_skills_get':
+        return textResult(await getSkill(args.name as string, {
+          label: args.label as string | undefined,
+          version: args.version as number | undefined,
+          includeContent: args.include_content === true,
+        }));
+
+      // ── Topics ──
+      case 'coaia_fuse_topics_maps':
+        if (args.map_id) return textResult(await getTopicMap(args.map_id as string));
+        return textResult(await listTopicMaps({
+          kind: args.kind as TopicMapKind | undefined,
+          name: args.name as string | undefined,
+          status: args.status as string | undefined,
+          page: args.page as number | undefined,
+          limit: args.limit as number | undefined,
+        }));
+
+      case 'coaia_fuse_topics_facets':
+        return textResult(await listTopicFacets({
+          name: args.name as string | undefined,
+          active: args.active as boolean | undefined,
+          filter: args.filter as string | undefined,
+          page: args.page as number | undefined,
+          limit: args.limit as number | undefined,
+        }));
+
+      case 'coaia_fuse_topics_list': {
+        const result = await listTopics({
+          ...topicScope(args),
+          orderBy: args.order_by as string | undefined,
+          page: args.page as number | undefined,
+          limit: args.limit as number | undefined,
+        });
+        return textResult(args.json_output ? result : formatTopicsTable(result));
+      }
+
+      case 'coaia_fuse_topics_get':
+        return textResult(await getTopic(args.stable_id as string, topicScope(args)));
+
+      case 'coaia_fuse_topics_summaries':
+        return textResult(await listTopicSummaries({
+          ...topicRows(args),
+          state: args.state as string | undefined,
+          assignmentStatus: args.assignment_status as string | undefined,
+          truncateSummaries: args.truncate_summaries === true ? true : undefined,
+        }));
+
+      case 'coaia_fuse_topics_assignments':
+        return textResult(await listTopicAssignments({
+          ...topicRows(args),
+          status: args.status as string | undefined,
+        }));
 
       // ── Datasets ──
       case 'coaia_fuse_datasets_list': {

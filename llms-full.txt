@@ -1,6 +1,6 @@
 # coaiajs — Full Reference
 
-> Complete API surface for `coaiajs`: every entry point, every export, all 70 MCP tools, and the full CLI. Written for AI agents integrating against this package.
+> Complete API surface for `coaiajs`: every entry point, every export, all 78 MCP tools, and the full CLI. Written for AI agents integrating against this package.
 
 Package: `coaiajs` · License: MIT · Node.js >= 22 · **ESM only**
 
@@ -271,7 +271,7 @@ PipelineVariable, PipelineStep, PipelineTemplate, CoaiaConfig
 npx coaiajs-mcp
 ```
 
-Transport: **stdio**. Serves **70 tools, 3 prompts, 1 listable resource**.
+Transport: **stdio**. Serves **78 tools, 3 prompts, 1 listable resource**.
 
 Flags: `--memory-path <path>` (JSONL knowledge graph), `--plans-dir <path>`, `--feature-level <level>`.
 
@@ -292,11 +292,11 @@ Claude Code / client registration:
 | Level | Effect |
 |---|---|
 | `MINIMAL` | Core tash/fetch and essential graph tools |
-| `STANDARD` | Default — the 70 tools listed below |
+| `STANDARD` | Default — the 78 tools listed below |
 | `OBSERVABILITY` | Same set as `STANDARD` |
 | `FULL` | Everything, including media tools |
 
-### Tools — coaiapy + Langfuse (19)
+### Tools — coaiapy + Langfuse (27)
 
 ```
 coaia_tash, coaia_fetch,
@@ -306,8 +306,14 @@ coaia_fuse_traces_list, coaia_fuse_traces_session_view,
 coaia_fuse_prompts_list, coaia_fuse_prompts_get,
 coaia_fuse_datasets_list, coaia_fuse_datasets_get,
 coaia_fuse_score_configs_list, coaia_fuse_score_configs_get, coaia_fuse_score_apply,
-coaia_fuse_comments_list, coaia_fuse_comments_get, coaia_fuse_comments_create
+coaia_fuse_comments_list, coaia_fuse_comments_get, coaia_fuse_comments_create,
+coaia_fuse_skills_list, coaia_fuse_skills_get,
+coaia_fuse_topics_maps, coaia_fuse_topics_facets, coaia_fuse_topics_list,
+coaia_fuse_topics_get, coaia_fuse_topics_summaries, coaia_fuse_topics_assignments
 ```
+
+The skills and topics tools (0.11.0) only read, with the keys the server was started with.
+`coaia fuse skills push` and `label` publish a skill and move its labels.
 
 ### Tools — narrative / knowledge graph (35)
 

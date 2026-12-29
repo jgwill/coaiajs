@@ -1,5 +1,5 @@
 // coaiajs/mcp/tools/coaiapy-tools.ts — Tool definitions for coaiapy-equivalent tools
-// Port of coaiapy-mcp/server.py tool schemas (19 tools)
+// Port of coaiapy-mcp/server.py tool schemas (19 tools), and the 8 read tools for skills and Topics
 
 import type { FeatureConfig } from '../config.js';
 
@@ -8,6 +8,138 @@ export interface ToolDefinition {
   description: string;
   inputSchema: Record<string, unknown>;
 }
+
+// ─── Skills and Topics ─────────────────────────────────────────────
+// Read only. Publishing a skill or moving its label stays in the CLI (coaia fuse skills push, label),
+// where --dry-run shows what would leave the folder.
+
+const text = (description: string) => ({ type: 'string', description });
+const count = (description: string) => ({ type: 'integer', description });
+
+const TOPIC_WINDOW = {
+  from: text('Start of the window, by trace start time (ISO 8601)'),
+  to: text('End of the window, by trace start time (ISO 8601)'),
+  map_id: text('Map id: live_<id> or snapshot_<id>'),
+  map_name: text('Map name'),
+  map_kind: { type: 'string', enum: ['live', 'snapshot'], description: 'Kind of map' },
+};
+const TOPIC_SCOPE = {
+  ...TOPIC_WINDOW,
+  facet_id: text('Facet id'),
+  facet_name: text('Facet name, e.g. Issues'),
+  filter: text("JSON array of the provider's filter conditions"),
+};
+const TOPIC_ROWS = {
+  ...TOPIC_SCOPE,
+  topic_stable_id: text('Topic stable id'),
+  topic_name: text('Topic name'),
+  trace_id: text('Trace id'),
+  order_by: text('e.g. timestamp.desc'),
+  limit: count('Rows per page (at most 100)'),
+  cursor: text('meta.cursor of the previous page'),
+};
+const PAGE = { page: count('Page number'), limit: count('Results per page (at most 100)') };
+
+const SKILL_AND_TOPIC_TOOLS: ToolDefinition[] = [
+  {
+    name: 'coaia_fuse_skills_list',
+    description: 'List the agent skills kept in Langfuse, with their latest and production versions',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        search: text('Search names and descriptions'),
+        name: text('Exact skill name'),
+        tag: text('Shared skill tag'),
+        ...PAGE,
+        json_output: { type: 'boolean', description: 'Return raw JSON' },
+      },
+    },
+  },
+  {
+    name: 'coaia_fuse_skills_get',
+    description: 'Get one version of a Langfuse skill and its file manifest. With neither label nor version it is the production version',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: text('Skill name'),
+        label: text('Skill label, e.g. latest or production. Not together with version'),
+        version: count('Skill version'),
+        include_content: { type: 'boolean', description: "Include each file's text" },
+      },
+      required: ['name'],
+    },
+  },
+  {
+    name: 'coaia_fuse_topics_maps',
+    description: 'List Langfuse topic maps, live and snapshots, or get one by map_id. No maps means nobody has started one in this project',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        map_id: text('Get this one map: live_<id> or snapshot_<id>'),
+        kind: { type: 'string', enum: ['live', 'snapshot'], description: 'Kind of map' },
+        name: text('Map name'),
+        status: text('Snapshot status'),
+        ...PAGE,
+      },
+    },
+  },
+  {
+    name: 'coaia_fuse_topics_facets',
+    description: 'List topic facets (only those active in a live map unless active is given)',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: text('Facet name'),
+        active: { type: 'boolean', description: 'true: in at least one live map; false: in none' },
+        filter: text("JSON array of the provider's filter conditions"),
+        ...PAGE,
+      },
+    },
+  },
+  {
+    name: 'coaia_fuse_topics_list',
+    description: 'List the topics of the current maps with their trace counts (live maps unless a map is named)',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...TOPIC_SCOPE,
+        order_by: text('e.g. traceCount.desc'),
+        ...PAGE,
+        json_output: { type: 'boolean', description: 'Return raw JSON' },
+      },
+    },
+  },
+  {
+    name: 'coaia_fuse_topics_get',
+    description: 'Get one topic by its stable id',
+    inputSchema: {
+      type: 'object',
+      properties: { stable_id: text('Topic stable id'), ...TOPIC_WINDOW },
+      required: ['stable_id'],
+    },
+  },
+  {
+    name: 'coaia_fuse_topics_summaries',
+    description: 'The current topic summary of each trace per facet',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...TOPIC_ROWS,
+        state: text('complete, not_applicable, insufficient_input, empty_input or input_too_large'),
+        assignment_status: text('assigned, outlier or awaiting_map'),
+        truncate_summaries: { type: 'boolean', description: 'Cut summaries to 500 characters' },
+      },
+    },
+  },
+  {
+    name: 'coaia_fuse_topics_assignments',
+    description: 'The current topic of each trace per facet and map: which traces a topic holds, or which topics a trace is in',
+    inputSchema: {
+      type: 'object',
+      properties: { ...TOPIC_ROWS, status: text('assigned or outlier') },
+    },
+  },
+];
 
 export function getCoaiapyToolDefinitions(featureConfig: FeatureConfig): ToolDefinition[] {
   const tools: ToolDefinition[] = [];
@@ -352,6 +484,8 @@ export function getCoaiapyToolDefinitions(featureConfig: FeatureConfig): ToolDef
       },
     });
   }
+
+  tools.push(...SKILL_AND_TOPIC_TOOLS.filter((tool) => featureConfig.isToolEnabled(tool.name)));
 
   return tools;
 }

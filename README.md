@@ -169,11 +169,11 @@ For autonomous conversation-file uploads, deploy the included `coaiajs-media-pro
 npx coaiajs-mcp
 ```
 
-Serves **70 tools, 3 prompts, and 1 listable resource** over stdio.
+Serves **78 tools, 3 prompts, and 1 listable resource** over stdio.
 
 | Group | Count | Examples |
 |---|---|---|
-| coaiapy + Langfuse | 19 | `coaia_tash`, `coaia_fetch`, `coaia_fuse_trace_create`, `coaia_fuse_traces_list` |
+| coaiapy + Langfuse | 27 | `coaia_tash`, `coaia_fetch`, `coaia_fuse_trace_create`, `coaia_fuse_traces_list`, `coaia_fuse_skills_list`, `coaia_fuse_topics_list` |
 | Narrative / knowledge graph | 35 | `create_entities`, `read_graph`, `create_structural_tension_chart`, `delay_resolution`, `perform_mmot_evaluation` |
 | PDE | 10 | `import_pde_decomposition`, `create_stc_from_pde`, `complete_session` |
 | Planning | 6 | `parse_plan_structural`, `plan_to_stc`, `sync_plan_to_chart`, `pde_to_plan` |
@@ -191,7 +191,7 @@ Set `COAIAJS_FEATURES` to control the exposed tool set (default `STANDARD`):
 | Level | Effect |
 |---|---|
 | `MINIMAL` | Core tash/fetch and essential graph tools |
-| `STANDARD` | Default — the 70 tools above |
+| `STANDARD` | Default — the 78 tools above |
 | `OBSERVABILITY` | Same set as `STANDARD` |
 | `FULL` | Everything, including media tools |
 

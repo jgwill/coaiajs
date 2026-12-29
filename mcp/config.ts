@@ -30,6 +30,15 @@ const ALL_TOOLS = new Set([
   'coaia_fuse_score_configs_list',
   'coaia_fuse_score_configs_get',
   'coaia_fuse_score_apply',
+  // Skills and Topics, read only (jgwill/miadi-orchestration-kit#400)
+  'coaia_fuse_skills_list',
+  'coaia_fuse_skills_get',
+  'coaia_fuse_topics_maps',
+  'coaia_fuse_topics_facets',
+  'coaia_fuse_topics_list',
+  'coaia_fuse_topics_get',
+  'coaia_fuse_topics_summaries',
+  'coaia_fuse_topics_assignments',
   // Media (coaiapy-mcp, FULL only)
   'coaia_fuse_media_upload',
   'coaia_fuse_media_get',
@@ -114,6 +123,15 @@ const MINIMAL_TOOLS = new Set([
 
 const STANDARD_TOOLS = new Set([
   ...MINIMAL_TOOLS,
+  // Skills and Topics, read only
+  'coaia_fuse_skills_list',
+  'coaia_fuse_skills_get',
+  'coaia_fuse_topics_maps',
+  'coaia_fuse_topics_facets',
+  'coaia_fuse_topics_list',
+  'coaia_fuse_topics_get',
+  'coaia_fuse_topics_summaries',
+  'coaia_fuse_topics_assignments',
   // Narrative STC tools
   'create_structural_tension_chart',
   'telescope_action_step',
